@@ -1,3 +1,4 @@
+
 name: Build Telegram Standalone APK
 
 on:
@@ -36,24 +37,25 @@ jobs:
 
       - name: Install Android components
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
 
       - name: Build standalone APK
         run: |
           gradle --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace
 
-      - name: Verify APK
+      - name: Check APK
         run: |
-          APK="TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/app.apk"
-          test -s "$APK"
-          ls -lh "$APK"
+          find TMessagesProj_AppStandalone/build/outputs/apk -type f -name "*.apk"
+          test -n "$(find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk' -print -quit)"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: telegram-standalone-apk
-          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/app.apk
+          path: TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 7
