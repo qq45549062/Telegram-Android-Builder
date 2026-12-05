@@ -4,6 +4,9 @@ name: Build Telegram Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -34,14 +37,13 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x gradlew
 
-      - name: Build APK
-        run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
+      - name: Build Telegram APK
+        run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: telegram-android-apk
-          path: |
-            TMessagesProj_App/build/outputs/apk/**/*.apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 7
