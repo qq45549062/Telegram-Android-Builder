@@ -1,5 +1,5 @@
 
-name: Build Telegram Android APK
+name: Build Telegram Standalone APK
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Set up JDK
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,20 +30,19 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android components
+      - name: Install Android SDK components
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
-      - name: Make Gradle executable
-        run: chmod +x gradlew
+      - name: Build standalone APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone
 
-      - name: Build Telegram APK
-        run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatRelease
-
-      - name: Upload APK
+      - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
-          name: telegram-android-apk
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          name: telegram-standalone-apk
+          path: TMessagesProj/build/outputs/apk/afat/standalone/app.apk
           if-no-files-found: error
           retention-days: 7
