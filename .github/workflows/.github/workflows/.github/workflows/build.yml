@@ -1,5 +1,5 @@
 
-name: Build Telegram Standalone APK
+name: Build Official Telegram APK
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 180
 
     steps:
-      - name: Checkout Telegram source
+      - name: Checkout official Telegram source
         uses: actions/checkout@v4
         with:
           repository: DrKLO/Telegram
@@ -21,41 +21,39 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Set up JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.13
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
 
-      - name: Set up Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android components
+      - name: Install Android dependencies
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
 
-      - name: Build standalone APK
+      - name: Build official standalone APK
         run: |
           gradle --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace
 
-      - name: Check APK
+      - name: Find APK
         run: |
-          find TMessagesProj_AppStandalone/build/outputs/apk -type f -name "*.apk"
-          test -n "$(find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          find . -type f -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: telegram-standalone-apk
-          path: TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
+          name: Telegram-Official-APK
+          path: |
+            TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 7
